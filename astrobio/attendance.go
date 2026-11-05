@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// GetAttendances retrieves all attendance logs stored on the biometric terminal.
+// GetAttendances mengambil seluruh data log presensi yang tersimpan di dalam mesin biometrik.
 func (d *Device) GetAttendances() ([]*AttendanceLog, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -45,13 +45,13 @@ func (d *Device) GetAttendances() ([]*AttendanceLog, error) {
 
 	attendances := make([]*AttendanceLog, 0, records)
 
-	// Unpack 40-byte attendance record:
-	// [0:2]   H   -> UID (uint16)
-	// [2:26]  24s -> UserID string (null-padded)
-	// [26]    B   -> VerifyType (byte)
-	// [27:31] 4s  -> Encoded Timestamp (4 bytes)
-	// [31]    B   -> State (0=CheckIn, 1=CheckOut, etc.)
-	// [32:40] 8s  -> WorkCode / Reserved
+	// Membongkar (unpack) setiap record presensi berukuran 40 byte:
+	// [0:2]   H   -> UID internal (uint16)
+	// [2:26]  24s -> String UserID / Finger ID (dipad dengan null byte)
+	// [26]    B   -> VerifyType / Metode verifikasi (byte)
+	// [27:31] 4s  -> Waktu tap presensi yang ter-encode (4 byte)
+	// [31]    B   -> State presensi (0=CheckIn, 1=CheckOut, dst.)
+	// [32:40] 8s  -> WorkCode / Cadangan
 	for len(data) >= 40 {
 		record := data[:40]
 		data = data[40:]
@@ -84,7 +84,7 @@ func (d *Device) GetAttendances() ([]*AttendanceLog, error) {
 	return attendances, nil
 }
 
-// GetAttendancesByDate retrieves attendance logs filtered by a specific date string ("YYYY-MM-DD").
+// GetAttendancesByDate mengambil daftar log presensi yang difilter khusus untuk tanggal tertentu ("YYYY-MM-DD").
 func (d *Device) GetAttendancesByDate(dateStr string) ([]*AttendanceLog, error) {
 	allLogs, err := d.GetAttendances()
 	if err != nil {
@@ -101,7 +101,7 @@ func (d *Device) GetAttendancesByDate(dateStr string) ([]*AttendanceLog, error) 
 	return filtered, nil
 }
 
-// GetAttendancesSince retrieves attendance logs recorded at or after the specified time.
+// GetAttendancesSince mengambil daftar log presensi yang tercatat mulai dari waktu yang ditentukan hingga terbaru.
 func (d *Device) GetAttendancesSince(since time.Time) ([]*AttendanceLog, error) {
 	allLogs, err := d.GetAttendances()
 	if err != nil {
@@ -118,8 +118,8 @@ func (d *Device) GetAttendancesSince(since time.Time) ([]*AttendanceLog, error) 
 	return filtered, nil
 }
 
-// ClearAttendances deletes all attendance logs stored on the biometric terminal.
-// Note: Use with caution as deleted attendance logs cannot be recovered from the terminal.
+// ClearAttendances menghapus seluruh catatan log presensi yang tersimpan di dalam memori mesin biometrik.
+// Perhatian: Gunakan dengan hati-hati karena data presensi yang sudah dihapus dari mesin tidak dapat dikembalikan.
 func (d *Device) ClearAttendances() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -135,4 +135,3 @@ func (d *Device) ClearAttendances() error {
 	_, _ = d.sendCommand(CMD_REFRESHDATA, nil, 8)
 	return nil
 }
-

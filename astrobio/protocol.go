@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// PrintHex prints a byte slice in hexadecimal format for protocol debugging.
+// PrintHex mencetak isi slice byte ke terminal dalam format heksadesimal untuk kebutuhan debugging protokol.
 func PrintHex(title string, buf []byte) {
 	fmt.Printf("%s %q\n", title, hex.EncodeToString(buf))
 }
@@ -92,7 +92,7 @@ func testTCPTop(packet []byte) int {
 	return 0
 }
 
-// makeCommKey scrambles a PIN/password and sessionID for device authentication (CMD_AUTH).
+// makeCommKey mengacak PIN/password dan sessionID menjadi kunci otentikasi sesi ke mesin (CMD_AUTH).
 func makeCommKey(key, sessionID int, ticks int) ([]byte, error) {
 	k := 0
 	for i := uint(0); i < 32; i++ {
@@ -143,7 +143,7 @@ func (d *Device) readSize() (int, error) {
 
 	if len(d.lastData) >= 80 {
 		d.lastData = d.lastData[:80]
-		// Index 8 of 20 int32 values -> byte offset 32..36
+		// Indeks ke-8 dari 20 nilai int32 -> berada pada posisi byte 32..36
 		recordCount := int(int32(binary.LittleEndian.Uint32(d.lastData[32:36])))
 		return recordCount, nil
 	}
@@ -152,7 +152,7 @@ func (d *Device) readSize() (int, error) {
 }
 
 func (d *Device) readWithBuffer(command, fct, ext int) ([]byte, int, error) {
-	// Pack format {"b", "h", "i", "i"} -> 1 + 2 + 4 + 4 = 11 bytes
+	// Format paket {"b", "h", "i", "i"} -> 1 + 2 + 4 + 4 = 11 byte
 	commandString := make([]byte, 11)
 	commandString[0] = 1
 	binary.LittleEndian.PutUint16(commandString[1:3], uint16(int16(command)))
@@ -390,7 +390,7 @@ func (d *Device) receiveTCPData(packet []byte, size int) ([]byte, []byte, error)
 	return data, brokenHeader, nil
 }
 
-// receiveData replaces the old panic-based mustReceiveData with safe error handling.
+// receiveData menggantikan fungsi mustReceiveData lama yang menggunakan panic dengan penanganan error yang aman.
 func (d *Device) receiveData(size int) ([]byte, error) {
 	if d.conn == nil {
 		return nil, errors.New("connection is closed")
@@ -466,4 +466,3 @@ func (d *Device) encodeTime(t time.Time) []byte {
 	binary.LittleEndian.PutUint32(buf, uint32(val))
 	return buf
 }
-

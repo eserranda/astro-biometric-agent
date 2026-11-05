@@ -8,15 +8,15 @@ import (
 	"strings"
 )
 
-// DefaultSchedules defines the default 2x daily cron schedules:
-// - 09:00 AM (Morning Check-In sync, 30m before Daily Attendance Report)
-// - 23:55 PM (Night Check-Out sync before end of day)
+// DefaultSchedules mendefinisikan jadwal cron default 2 kali sehari:
+// - Pukul 09:00 pagi (Sinkronisasi Check-In pagi, 30 menit sebelum Laporan Presensi Harian)
+// - Pukul 23:55 malam (Sinkronisasi Check-Out malam sebelum pergantian hari)
 var DefaultSchedules = []string{
 	"0 9 * * *",
 	"55 23 * * *",
 }
 
-// DeviceConfig holds the configuration for a single biometric machine at a branch.
+// DeviceConfig menyimpan konfigurasi untuk satu mesin biometrik di cabang.
 type DeviceConfig struct {
 	UUID      string `json:"uuid"`
 	Name      string `json:"name"`
@@ -24,10 +24,10 @@ type DeviceConfig struct {
 	Port      int    `json:"port"`
 	Pin       int    `json:"pin"`
 	Active    bool   `json:"active"`
-	TimeZone  string `json:"timezone,omitempty"` // Optional override per device; defaults to branch TimeZone
+	TimeZone  string `json:"timezone,omitempty"` // Opsional per mesin; jika kosong akan mengikuti TimeZone cabang
 }
 
-// Config holds the complete configuration for the branch biometric agent.
+// Config menyimpan keseluruhan konfigurasi untuk aplikasi agen biometrik cabang.
 type Config struct {
 	AstroAPIURL    string         `json:"astro_api_url"`
 	InternalAPIKey string         `json:"internal_api_key"`
@@ -39,7 +39,7 @@ type Config struct {
 	Devices        []DeviceConfig `json:"devices"`
 }
 
-// Load reads and validates the JSON configuration file from the given path.
+// Load membaca dan memvalidasi file konfigurasi JSON dari path yang diberikan.
 func Load(path string) (*Config, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -51,7 +51,7 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("failed to parse JSON config %q: %w", path, err)
 	}
 
-	// Allow environment variable overrides if set
+	// Mengizinkan override nilai konfigurasi melalui environment variable jika tersedia
 	if envURL := strings.TrimSpace(os.Getenv("ASTRO_API_URL")); envURL != "" {
 		cfg.AstroAPIURL = envURL
 	}
@@ -94,7 +94,7 @@ func Load(path string) (*Config, error) {
 	return &cfg, nil
 }
 
-// Validate checks that all required fields are present in the configuration.
+// Validate memeriksa apakah seluruh field wajib pada konfigurasi sudah terisi dengan benar.
 func (c *Config) Validate() error {
 	if c.AstroAPIURL == "" {
 		return errors.New("config validation error: 'astro_api_url' is required")
@@ -123,4 +123,3 @@ func (c *Config) Validate() error {
 
 	return nil
 }
-

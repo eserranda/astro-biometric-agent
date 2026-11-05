@@ -9,24 +9,24 @@ const (
 	DefaultKeepAlivePeriod   = 60 * time.Second
 )
 
-// Option configures a Device instance.
+// Option adalah fungsi konfigurasi untuk mengatur parameter pada instance Device.
 type Option func(*Device)
 
-// WithPin sets the communication password/PIN for the biometric device.
+// WithPin mengatur PIN / CommKey komunikasi untuk otentikasi ke mesin biometrik.
 func WithPin(pin int) Option {
 	return func(d *Device) {
 		d.pin = pin
 	}
 }
 
-// WithTimezone sets the timezone location used to decode/encode timestamps from the device.
+// WithTimezone mengatur zona waktu yang digunakan saat men-decode dan meng-encode waktu dari mesin.
 func WithTimezone(tz string) Option {
 	return func(d *Device) {
 		d.loc = LoadLocation(tz)
 	}
 }
 
-// WithLocation sets a pre-loaded *time.Location on the device.
+// WithLocation mengatur *time.Location yang sudah dimuat sebelumnya pada instance Device.
 func WithLocation(loc *time.Location) Option {
 	return func(d *Device) {
 		if loc != nil {
@@ -35,7 +35,7 @@ func WithLocation(loc *time.Location) Option {
 	}
 }
 
-// WithDialTimeout sets the TCP connection dial timeout.
+// WithDialTimeout mengatur batas waktu tunggu (timeout) saat membuka koneksi TCP ke mesin.
 func WithDialTimeout(timeout time.Duration) Option {
 	return func(d *Device) {
 		if timeout > 0 {
@@ -44,7 +44,7 @@ func WithDialTimeout(timeout time.Duration) Option {
 	}
 }
 
-// WithReadTimeout sets the socket read deadline timeout per command.
+// WithReadTimeout mengatur batas waktu tunggu pembacaan paket socket per perintah.
 func WithReadTimeout(timeout time.Duration) Option {
 	return func(d *Device) {
 		if timeout > 0 {
@@ -53,7 +53,7 @@ func WithReadTimeout(timeout time.Duration) Option {
 	}
 }
 
-// WithKeepAlive sets the TCP keep-alive period.
+// WithKeepAlive mengatur interval paket TCP keep-alive.
 func WithKeepAlive(period time.Duration) Option {
 	return func(d *Device) {
 		if period > 0 {
@@ -62,7 +62,7 @@ func WithKeepAlive(period time.Duration) Option {
 	}
 }
 
-// LoadLocation safely parses an IANA timezone name, falling back to time.Local on error.
+// LoadLocation memuat lokasi zona waktu IANA dengan aman, dan kembali ke time.Local jika gagal.
 func LoadLocation(timezone string) *time.Location {
 	if timezone == "" {
 		return time.Local
@@ -73,4 +73,3 @@ func LoadLocation(timezone string) *time.Location {
 	}
 	return location
 }
-

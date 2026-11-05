@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// GetUsers performs an initial user buffer read required by some firmware versions before reading attendance logs.
+// GetUsers melakukan pembacaan awal buffer user yang dibutuhkan oleh beberapa versi firmware mesin sebelum membaca log presensi.
 func (d *Device) GetUsers() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -27,7 +27,7 @@ func (d *Device) getUsersBuffer() error {
 	return nil
 }
 
-// GetBiometricUsers retrieves the full list of enrolled users from the biometric device.
+// GetBiometricUsers mengambil daftar lengkap user/karyawan yang terdaftar di dalam mesin biometrik.
 func (d *Device) GetBiometricUsers() ([]*User, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -57,14 +57,14 @@ func (d *Device) GetBiometricUsers() ([]*User, error) {
 	userdata = userdata[4:]
 	users := make([]*User, 0, records)
 
-	// Unpack 72-byte user record:
-	// [0:2]   H   -> UID (uint16)
-	// [2]     B   -> Privilege (byte)
+	// Membongkar (unpack) setiap record data user berukuran 72 byte:
+	// [0:2]   H   -> UID internal (uint16)
+	// [2]     B   -> Privilege / Hak akses (byte)
 	// [3:11]  8s  -> Password
-	// [11:35] 24s -> Name
-	// [35:39] I   -> Card Number (uint32)
-	// [39:46] 7s  -> Group / Timezone bytes
-	// [46:70] 24s -> UserID badge string
+	// [11:35] 24s -> Nama user
+	// [35:39] I   -> Nomor Kartu RFID (uint32)
+	// [39:46] 7s  -> Pengaturan Grup / Zona Waktu
+	// [46:70] 24s -> String UserID / Finger ID
 	for len(userdata) >= 72 {
 		record := userdata[:72]
 		userdata = userdata[72:]
@@ -87,7 +87,7 @@ func (d *Device) GetBiometricUsers() ([]*User, error) {
 	return users, nil
 }
 
-// DeleteUser removes a user (and their associated biometric data) from the device by internal UID.
+// DeleteUser menghapus data user (beserta template biometrik miliknya) dari mesin berdasarkan UID internal.
 func (d *Device) DeleteUser(uid uint16) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -107,7 +107,7 @@ func (d *Device) DeleteUser(uid uint16) error {
 	return nil
 }
 
-// DeleteUserTemplate deletes a specific fingerprint template (fingerIdx 0..9) for a given internal UID.
+// DeleteUserTemplate menghapus template sidik jari tertentu (fingerIdx 0..9) milik user berdasarkan UID internal.
 func (d *Device) DeleteUserTemplate(uid uint16, fingerIdx byte) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -135,4 +135,3 @@ func cleanNullString(b []byte) string {
 	}
 	return strings.TrimSpace(s)
 }
-

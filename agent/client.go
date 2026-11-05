@@ -16,7 +16,7 @@ const (
 	AttendanceSourceMachine = "MACHINE"
 )
 
-// AttendanceRecord matches the payload structure expected by POST /internal/process-attendance.
+// AttendanceRecord merepresentasikan struktur payload JSON yang dikirim ke endpoint POST /internal/process-attendance.
 type AttendanceRecord struct {
 	FingerID   string `json:"finger_id"`
 	Date       string `json:"date"`
@@ -26,14 +26,14 @@ type AttendanceRecord struct {
 	Source     string `json:"source"`
 }
 
-// APIClient handles sending ready attendance records to the central Astro Server API.
+// APIClient menangani pengiriman data presensi yang sudah siap ke API server utama Astro.
 type APIClient struct {
 	baseURL    string
 	apiKey     string
 	httpClient *http.Client
 }
 
-// NewAPIClient creates a new HTTP client for the central Astro API.
+// NewAPIClient membuat instance HTTP client baru untuk berkomunikasi dengan Astro API pusat.
 func NewAPIClient(baseURL, apiKey string, timeout time.Duration) *APIClient {
 	if timeout <= 0 {
 		timeout = 30 * time.Second
@@ -47,7 +47,7 @@ func NewAPIClient(baseURL, apiKey string, timeout time.Duration) *APIClient {
 	}
 }
 
-// SendAttendances sends the prepared attendance records to /internal/process-attendance with automatic retry on transient failure.
+// SendAttendances mengirimkan daftar data presensi ke endpoint /internal/process-attendance dengan mekanisme coba ulang (retry) otomatis jika terjadi gangguan jaringan sementara.
 func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID, deviceUUID string, records []AttendanceRecord) error {
 	body, err := json.Marshal(records)
 	if err != nil {
@@ -98,7 +98,7 @@ func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID
 		lastErr = fmt.Errorf("api error: status %d - %s", resp.StatusCode, string(respBody))
 		log.Printf("[API] attempt %d/%d returned non-200 status: %v", attempt, maxAttempts, lastErr)
 
-		// Do not retry on client errors (4xx) except 408/429
+		// Jangan lakukan retry jika error berasal dari sisi client (4xx), kecuali 408 Request Timeout atau 429 Too Many Requests
 		if resp.StatusCode >= 400 && resp.StatusCode < 500 && resp.StatusCode != http.StatusRequestTimeout && resp.StatusCode != http.StatusTooManyRequests {
 			return lastErr
 		}
@@ -114,4 +114,3 @@ func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID
 
 	return lastErr
 }
-

@@ -9,17 +9,17 @@ import (
 	"time"
 )
 
-// CronSpec represents a parsed 5-field standard cron expression (minute, hour, day-of-month, month, day-of-week).
+// CronSpec merepresentasikan ekspresi cron standar 5 kolom yang telah di-parse (menit, jam, tanggal, bulan, hari-dalam-minggu).
 type CronSpec struct {
-	Raw        string
-	minutes    map[int]bool
-	hours      map[int]bool
+	Raw         string
+	minutes     map[int]bool
+	hours       map[int]bool
 	daysOfMonth map[int]bool
-	months     map[int]bool
-	daysOfWeek map[int]bool
+	months      map[int]bool
+	daysOfWeek  map[int]bool
 }
 
-// ParseCron parses a standard 5-field cron string, e.g. "0 9 * * *" or "55 23 * * *".
+// ParseCron mem-parsing string cron 5 kolom standar, contohnya "0 9 * * *" atau "55 23 * * *".
 func ParseCron(expr string) (*CronSpec, error) {
 	fields := strings.Fields(strings.TrimSpace(expr))
 	if len(fields) != 5 {
@@ -57,7 +57,7 @@ func ParseCron(expr string) (*CronSpec, error) {
 	}, nil
 }
 
-// Matches checks whether the given time matches the cron specification.
+// Matches memeriksa apakah waktu yang diberikan cocok dengan jadwal cron ini.
 func (c *CronSpec) Matches(t time.Time) bool {
 	return c.minutes[t.Minute()] &&
 		c.hours[t.Hour()] &&
@@ -114,14 +114,14 @@ func parseField(field string, minVal, maxVal int) (map[int]bool, error) {
 	return result, nil
 }
 
-// Scheduler runs registered cron expressions in a specific timezone Location.
+// Scheduler menjalankan daftar ekspresi cron sesuai dengan zona waktu (Location) cabang.
 type Scheduler struct {
 	loc   *time.Location
 	specs []*CronSpec
 	task  func(ctx context.Context)
 }
 
-// NewScheduler creates a new Scheduler for the given timezone and cron expressions.
+// NewScheduler membuat instance Scheduler baru untuk zona waktu dan daftar ekspresi cron yang diberikan.
 func NewScheduler(loc *time.Location, expressions []string, task func(ctx context.Context)) (*Scheduler, error) {
 	if loc == nil {
 		loc = time.Local
@@ -143,7 +143,7 @@ func NewScheduler(loc *time.Location, expressions []string, task func(ctx contex
 	}, nil
 }
 
-// Run blocks and executes the task whenever any registered cron schedule triggers until ctx is cancelled.
+// Run berjalan terus-menerus dan mengeksekusi task setiap kali jadwal cron terpenuhi hingga context dibatalkan.
 func (s *Scheduler) Run(ctx context.Context) {
 	for _, spec := range s.specs {
 		log.Printf("[Scheduler] Registered schedule: %q (Timezone: %s)", spec.Raw, s.loc.String())
@@ -153,7 +153,7 @@ func (s *Scheduler) Run(ctx context.Context) {
 
 	for {
 		now := time.Now().In(s.loc)
-		// Sleep until the start of the next minute (or check every few seconds near minute boundary)
+		// Tunggu hingga awal menit berikutnya
 		nextMinute := now.Truncate(time.Minute).Add(time.Minute)
 		waitDuration := time.Until(nextMinute)
 		if waitDuration <= 0 {
@@ -184,4 +184,3 @@ func (s *Scheduler) Run(ctx context.Context) {
 		}
 	}
 }
-

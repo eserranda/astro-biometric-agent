@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Attendance State constants
+// Konstanta State (kondisi/status) presensi dari mesin biometrik
 const (
 	StateCheckIn  = 0
 	StateCheckOut = 1
@@ -15,7 +15,7 @@ const (
 	StateOTOut    = 5
 )
 
-// Verification Type constants
+// Konstanta metode verifikasi biometrik (VerifyType)
 const (
 	VerifyPassword = 0
 	VerifyFinger   = 1
@@ -23,7 +23,7 @@ const (
 	VerifyFace     = 15
 )
 
-// Response represents a low-level packet response from a biometric device.
+// Response merepresentasikan paket balasan tingkat rendah (low-level) dari mesin biometrik.
 type Response struct {
 	Status    bool
 	Code      int
@@ -37,25 +37,25 @@ func (r Response) String() string {
 	return fmt.Sprintf("Status %v Code %d", r.Status, r.Code)
 }
 
-// User represents a user enrolled on the biometric terminal.
+// User merepresentasikan data pengguna/karyawan yang terdaftar di dalam mesin biometrik.
 type User struct {
-	UID       uint16 // Internal device slot/index (used for DeleteUser / DeleteTemplate)
-	UserID    string // Badge/Employee ID string on the device
-	Name      string // Display name on the device
-	Privilege int    // USER_DEFAULT, USER_ADMIN, etc.
-	Card      uint32 // RFID card number if assigned
+	UID       uint16 // Slot/indeks internal di dalam mesin (digunakan untuk DeleteUser / DeleteUserTemplate)
+	UserID    string // Nomor ID / Finger ID karyawan pada mesin
+	Name      string // Nama tampilan karyawan pada mesin
+	Privilege int    // Hak akses di mesin (USER_DEFAULT, USER_ADMIN, dll.)
+	Card      uint32 // Nomor kartu RFID jika didaftarkan
 }
 
-// AttendanceLog represents a single attendance event read from the biometric device.
+// AttendanceLog merepresentasikan satu catatan transaksi presensi yang dibaca dari mesin biometrik.
 type AttendanceLog struct {
-	UID        uint16    // Internal record index
-	UserID     int64     // Finger/Biometric ID of the employee
-	AttendedAt time.Time // Timestamp in the device's configured timezone
+	UID        uint16    // Indeks internal catatan di mesin
+	UserID     int64     // Finger ID / Biometric ID karyawan
+	AttendedAt time.Time // Waktu tap presensi sesuai zona waktu yang dikonfigurasi
 	State      int       // 0=CheckIn, 1=CheckOut, 2=BreakOut, 3=BreakIn, 4=OTIn, 5=OTOut
-	VerifyType int       // Verification method (Finger, Face, Card, Password)
+	VerifyType int       // Metode verifikasi (Sidik Jari, Wajah, Kartu, Password)
 }
 
-// Condition returns the Astro API attendance condition ("C/In", "C/Out", or "Unknown").
+// Condition mengembalikan kode kondisi presensi sesuai standar Astro API ("C/In", "C/Out", atau "Unknown").
 func (a *AttendanceLog) Condition() string {
 	switch a.State {
 	case StateCheckIn:
@@ -67,7 +67,7 @@ func (a *AttendanceLog) Condition() string {
 	}
 }
 
-// StateString returns a human-readable label for the attendance state.
+// StateString mengembalikan teks keterangan untuk nilai State presensi.
 func (a *AttendanceLog) StateString() string {
 	switch a.State {
 	case StateCheckIn:
@@ -87,7 +87,7 @@ func (a *AttendanceLog) StateString() string {
 	}
 }
 
-// VerifyTypeString returns a human-readable label for the biometric verification method.
+// VerifyTypeString mengembalikan teks keterangan untuk metode verifikasi biometrik yang digunakan.
 func (a *AttendanceLog) VerifyTypeString() string {
 	switch a.VerifyType {
 	case VerifyPassword:
@@ -102,4 +102,3 @@ func (a *AttendanceLog) VerifyTypeString() string {
 		return fmt.Sprintf("OTHER(%d)", a.VerifyType)
 	}
 }
-

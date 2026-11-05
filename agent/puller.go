@@ -9,13 +9,13 @@ import (
 	"time"
 )
 
-// Puller orchestrates pulling attendance logs from local biometric terminals and forwarding them to the central Astro API.
+// Puller mengatur proses penarikan log presensi dari mesin biometrik lokal dan meneruskannya ke API pusat Astro.
 type Puller struct {
 	cfg       *config.Config
 	apiClient *APIClient
 }
 
-// NewPuller creates a new Puller instance.
+// NewPuller membuat instance Puller baru.
 func NewPuller(cfg *config.Config) *Puller {
 	return &Puller{
 		cfg:       cfg,
@@ -23,9 +23,9 @@ func NewPuller(cfg *config.Config) *Puller {
 	}
 }
 
-// PullAttendancesFromDevices connects to each active biometric device in the branch config,
-// extracts & deduplicates attendance records for the target date (or today if targetDate is empty),
-// and sends them to the central Astro API only when records are ready.
+// PullAttendancesFromDevices menghubungkan aplikasi ke setiap mesin biometrik yang aktif pada konfigurasi cabang,
+// menyaring serta melakukan deduplikasi data presensi untuk tanggal target (atau hari ini jika targetDate kosong),
+// lalu mengirimkannya ke API pusat hanya ketika data sudah siap.
 func (p *Puller) PullAttendancesFromDevices(ctx context.Context, targetDate string) error {
 	activeCount := 0
 	for _, dev := range p.cfg.Devices {
@@ -67,7 +67,7 @@ func (p *Puller) pullSingleDevice(ctx context.Context, fd config.DeviceConfig, t
 		log.Printf("[Puller] Error: cannot connect to device %s at %s:%d - %v", fd.Name, fd.IPAddress, fd.Port, err)
 		return
 	}
-	// Disconnect immediately when done with this single device (fixes defer-in-loop issue)
+	// Langsung putuskan koneksi TCP segera setelah selesai menarik data dari mesin ini (mencegah koneksi menggantung di dalam loop)
 	defer func() {
 		if err := device.Disconnect(); err != nil {
 			log.Printf("[Puller] Warning: disconnect error on device %s: %v", fd.Name, err)
@@ -88,35 +88,37 @@ func (p *Puller) pullSingleDevice(ctx context.Context, fd config.DeviceConfig, t
 	}
 
 	var attendanceRecords []AttendanceRecord
-	// Key: FingerID | Date | Status (C/In or C/Out)
+	// Key: FingerID + Date + Condition (C/In atau C/Out)
 	seen := make(map[string]int)
 
 	for _, att := range atts {
+		// Filter untuk mengambil data hanya pada tanggal target (default: hari ini)
 		attDateStr := att.AttendedAt.Format("2006-01-02")
 		if attDateStr != filterDate {
 			continue
 		}
 
-		status := att.Condition()
-		if status == "Unknown" {
+		condition := att.Condition()
+		// Jika state tidak dikenali (Unknown), maka lewati
+		if condition == "Unknown" {
 			continue
 		}
 
 		dateTimeStr := att.AttendedAt.Format("2006-01-02 15:04:05")
 		dateMillisLocal := dateStrToMillisLocal(dateTimeStr, loc)
 
-		uniqueKey := fmt.Sprintf("%d|%s|%s", att.UserID, attDateStr, status)
+		uniqueKey := fmt.Sprintf("%d|%s|%s", att.UserID, attDateStr, condition)
 
 		record := AttendanceRecord{
 			FingerID:   fmt.Sprintf("%d", att.UserID),
 			Date:       attDateStr,
 			Time:       att.AttendedAt.Format("15:04"),
-			Condition:  status,
+			Condition:  condition,
 			TimeMillis: dateMillisLocal,
 			Source:     AttendanceSourceMachine,
 		}
 
-		// Overwrite previous record with the latest tap for the same (FingerID, Date, Condition)
+		// Jika uniqueKey sudah ada, timpa record sebelumnya dengan data tap terbaru
 		if idx, exists := seen[uniqueKey]; exists {
 			attendanceRecords[idx] = record
 		} else {
@@ -139,7 +141,7 @@ func (p *Puller) pullSingleDevice(ctx context.Context, fd config.DeviceConfig, t
 	}
 }
 
-// TestDevices tests TCP connectivity and prints diagnostic info for all configured devices without calling the central API.
+// TestDevices menguji koneksi TCP dan menampilkan informasi diagnostik seluruh mesin biometrik tanpa memanggil API pusat.
 func (p *Puller) TestDevices() {
 	log.Printf("=== Testing Biometric Devices for Branch %s ===", p.cfg.BranchUUID)
 	for _, fd := range p.cfg.Devices {
@@ -188,4 +190,3 @@ func dateStrToMillisLocal(dateStr string, loc *time.Location) int64 {
 	t, _ := time.ParseInLocation("2006-01-02 15:04:05", dateStr, loc)
 	return t.UnixMilli()
 }
-

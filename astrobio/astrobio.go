@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Device represents a TCP client connection to a biometric terminal (Fingerprint / Face / RFID).
+// Device merepresentasikan koneksi klien TCP ke mesin terminal biometrik (Sidik Jari / Wajah / Kartu RFID).
 type Device struct {
 	mu              sync.Mutex
 	conn            *net.TCPConn
@@ -27,7 +27,7 @@ type Device struct {
 	disabled        bool
 }
 
-// NewDevice creates a new biometric Device client using functional options.
+// NewDevice membuat instance klien Device biometrik baru menggunakan opsi fungsional (Functional Options).
 func NewDevice(host string, port int, opts ...Option) *Device {
 	if port <= 0 {
 		port = DefaultPort
@@ -52,7 +52,7 @@ func NewDevice(host string, port int, opts ...Option) *Device {
 	return d
 }
 
-// New creates a new biometric Device client with explicit parameters (compatible with legacy NewZK signature).
+// New membuat instance klien Device biometrik baru dengan parameter eksplisit.
 func New(host string, port int, pin int, timezone string) *Device {
 	return NewDevice(
 		host,
@@ -62,7 +62,7 @@ func New(host string, port int, pin int, timezone string) *Device {
 	)
 }
 
-// Connect establishes a TCP session and performs the handshake with the biometric terminal.
+// Connect membuka sesi koneksi TCP dan melakukan jabat tangan (handshake) serta otentikasi dengan mesin biometrik.
 func (d *Device) Connect() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -105,6 +105,7 @@ func (d *Device) Connect() error {
 
 	d.sessionID = res.CommandID
 
+	// Jika mesin meminta otentikasi PIN / CommKey (CMD_ACK_UNAUTH)
 	if res.Code == CMD_ACK_UNAUTH {
 		commandString, err := makeCommKey(d.pin, d.sessionID, 50)
 		if err != nil {
@@ -137,7 +138,7 @@ func (d *Device) Connect() error {
 	return fmt.Errorf("connect failed, response code: %d", res.Code)
 }
 
-// Disconnect gracefully terminates the session and closes the TCP socket.
+// Disconnect mengakhiri sesi dengan mesin secara bersih dan menutup koneksi socket TCP.
 func (d *Device) Disconnect() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -156,14 +157,14 @@ func (d *Device) Disconnect() error {
 	return closeErr
 }
 
-// IsConnected returns true if the TCP connection is currently active.
+// IsConnected mengembalikan nilai true apabila koneksi TCP ke mesin saat ini sedang aktif.
 func (d *Device) IsConnected() bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.conn != nil
 }
 
-// Clone returns a new disconnected Device instance with the same configuration.
+// Clone menyalin konfigurasi Device ke instance baru dalam kondisi belum terkoneksi.
 func (d *Device) Clone() *Device {
 	return &Device{
 		host:            d.host,
@@ -241,4 +242,3 @@ func (d *Device) sendCommand(command int, commandString []byte, responseSize int
 		}, nil
 	}
 }
-

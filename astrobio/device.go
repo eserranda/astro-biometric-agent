@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// EnableDevice re-enables the terminal's keypad, fingerprint sensor, and screen after maintenance/sync.
+// EnableDevice mengaktifkan kembali tombol keypad, sensor biometrik, dan layar mesin setelah proses sinkronisasi selesai.
 func (d *Device) EnableDevice() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -24,7 +24,7 @@ func (d *Device) EnableDevice() error {
 	return nil
 }
 
-// DisableDevice temporarily locks the terminal screen/sensor ("Working...") while reading or writing data.
+// DisableDevice mengunci sementara layar/sensor mesin ("Working...") selama proses pembacaan atau penulisan data berlangsung.
 func (d *Device) DisableDevice() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -41,7 +41,7 @@ func (d *Device) DisableDevice() error {
 	return nil
 }
 
-// GetSerialNumber fetches the hardware serial number from the biometric terminal.
+// GetSerialNumber mengambil nomor seri perangkat keras (Serial Number) dari mesin biometrik.
 func (d *Device) GetSerialNumber() (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -60,7 +60,7 @@ func (d *Device) GetSerialNumber() (string, error) {
 	return strings.TrimSpace(raw), nil
 }
 
-// GetFirmwareVersion fetches the firmware version string of the biometric terminal.
+// GetFirmwareVersion mengambil informasi versi firmware dari mesin biometrik.
 func (d *Device) GetFirmwareVersion() (string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -76,7 +76,7 @@ func (d *Device) GetFirmwareVersion() (string, error) {
 	return cleanNullString(res.Data), nil
 }
 
-// GetTime retrieves the current internal clock time of the biometric terminal.
+// GetTime membaca waktu jam internal yang sedang berjalan di dalam mesin biometrik.
 func (d *Device) GetTime() (time.Time, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -92,7 +92,7 @@ func (d *Device) GetTime() (time.Time, error) {
 	return d.decodeTime(res.Data[:4])
 }
 
-// SetTime synchronizes the internal clock of the biometric terminal to the given time.
+// SetTime menyinkronkan waktu jam internal mesin biometrik dengan waktu yang diberikan.
 func (d *Device) SetTime(t time.Time) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -109,7 +109,7 @@ func (d *Device) SetTime(t time.Time) error {
 	return nil
 }
 
-// Restart reboots the biometric terminal.
+// Restart melakukan mulai ulang (reboot) pada mesin biometrik.
 func (d *Device) Restart() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -124,7 +124,7 @@ func (d *Device) Restart() error {
 	return nil
 }
 
-// TestVoice plays a voice prompt on the terminal by voice index (e.g., 0 = "Thank you").
+// TestVoice memutar suara uji coba pada mesin biometrik berdasarkan indeks suara (contoh: 0 = "Terima kasih").
 func (d *Device) TestVoice(index int) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -141,4 +141,3 @@ func (d *Device) TestVoice(index int) error {
 	}
 	return nil
 }
-

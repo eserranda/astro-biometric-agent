@@ -16,11 +16,11 @@ import (
 
 func main() {
 	var (
-		configPath     = flag.String("config", "config.json", "Path to branch configuration JSON file")
-		runOnce        = flag.Bool("once", false, "Run attendance pull once immediately and exit")
-		runOnStart     = flag.Bool("run-on-start", false, "Run an immediate attendance pull on daemon startup before waiting for cron schedules")
-		targetDate     = flag.String("date", "", "Optional target date in YYYY-MM-DD format (used with --once)")
-		testConnection = flag.Bool("test-connection", false, "Test TCP connection and read device info for all configured devices without sending to API")
+		configPath     = flag.String("config", "config.json", "Path ke file konfigurasi JSON cabang")
+		runOnce        = flag.Bool("once", false, "Jalankan penarikan data presensi sekali saja lalu berhenti")
+		runOnStart     = flag.Bool("run-on-start", false, "Jalankan penarikan presensi langsung saat aplikasi pertama kali menyala sebelum menunggu jadwal cron")
+		targetDate     = flag.String("date", "", "Filter tanggal target opsional dalam format YYYY-MM-DD (digunakan bersama --once)")
+		testConnection = flag.Bool("test-connection", false, "Uji koneksi TCP dan baca informasi mesin biometrik tanpa mengirim data ke API pusat")
 	)
 	flag.Parse()
 
@@ -44,13 +44,13 @@ func main() {
 
 	puller := agent.NewPuller(cfg)
 
-	// Mode 1: Diagnostic connection test only
+	// Mode 1: Uji diagnostik koneksi ke mesin saja (tanpa kirim ke API)
 	if *testConnection {
 		puller.TestDevices()
 		return
 	}
 
-	// Mode 2: One-shot execution (--once)
+	// Mode 2: Eksekusi sekali jalan (--once)
 	if *runOnce {
 		log.Printf("Running in one-shot mode (--once) for date=%q", *targetDate)
 		if err := puller.PullAttendancesFromDevices(ctx, *targetDate); err != nil {
@@ -60,7 +60,7 @@ func main() {
 		return
 	}
 
-	// Mode 3: Long-running scheduled service (default: 09:00 and 23:55)
+	// Mode 3: Berjalan terus sebagai service terjadwal (default: 09:00 dan 23:55)
 	if *runOnStart {
 		log.Println("Executing initial pull on startup (--run-on-start)...")
 		_ = puller.PullAttendancesFromDevices(ctx, "")
@@ -78,4 +78,3 @@ func main() {
 	sched.Run(ctx)
 	log.Println("Astro Biometric Agent stopped cleanly.")
 }
-
