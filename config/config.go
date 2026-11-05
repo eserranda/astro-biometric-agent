@@ -51,24 +51,12 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("failed to parse JSON config %q: %w", path, err)
 	}
 
-	// Mengizinkan override nilai konfigurasi melalui environment variable jika tersedia
-	if envURL := strings.TrimSpace(os.Getenv("ASTRO_API_URL")); envURL != "" {
-		cfg.AstroAPIURL = envURL
-	}
-	if envKey := strings.TrimSpace(os.Getenv("INTERNAL_API_KEY")); envKey != "" {
-		cfg.InternalAPIKey = envKey
-	}
-	if envCompany := strings.TrimSpace(os.Getenv("COMPANY_UUID")); envCompany != "" {
-		cfg.CompanyUUID = envCompany
-	}
-	if envBranch := strings.TrimSpace(os.Getenv("BRANCH_UUID")); envBranch != "" {
-		cfg.BranchUUID = envBranch
-	}
-	if envTZ := strings.TrimSpace(os.Getenv("TIMEZONE")); envTZ != "" {
-		cfg.TimeZone = envTZ
-	}
-
 	cfg.AstroAPIURL = strings.TrimRight(strings.TrimSpace(cfg.AstroAPIURL), "/")
+	cfg.InternalAPIKey = strings.TrimSpace(cfg.InternalAPIKey)
+	cfg.CompanyUUID = strings.TrimSpace(cfg.CompanyUUID)
+	cfg.BranchUUID = strings.TrimSpace(cfg.BranchUUID)
+	cfg.BranchName = strings.TrimSpace(cfg.BranchName)
+	cfg.TimeZone = strings.TrimSpace(cfg.TimeZone)
 
 	if cfg.TimeZone == "" {
 		cfg.TimeZone = "Asia/Makassar"
@@ -79,6 +67,11 @@ func Load(path string) (*Config, error) {
 	}
 
 	for i := range cfg.Devices {
+		cfg.Devices[i].UUID = strings.TrimSpace(cfg.Devices[i].UUID)
+		cfg.Devices[i].Name = strings.TrimSpace(cfg.Devices[i].Name)
+		cfg.Devices[i].IPAddress = strings.TrimSpace(cfg.Devices[i].IPAddress)
+		cfg.Devices[i].TimeZone = strings.TrimSpace(cfg.Devices[i].TimeZone)
+
 		if cfg.Devices[i].Port <= 0 {
 			cfg.Devices[i].Port = 4370
 		}

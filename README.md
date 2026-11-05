@@ -15,7 +15,7 @@ Aplikasi agen mandiri (*standalone*) untuk menarik data presensi dari mesin biom
 Jalankan perintah berikut dari PowerShell di komputer Windows:
 
 ```powershell
-cd d:\astro-server\astro-biometric-agent
+cd d:\astro-biometric-agent
 $env:GOOS="linux"; $env:GOARCH="amd64"; go build -ldflags="-s -w" -o astro-biometric-agent .
 ```
 
