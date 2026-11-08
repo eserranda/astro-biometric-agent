@@ -206,12 +206,22 @@ func (d *Device) sendCommand(command int, commandString []byte, responseSize int
 
 	_ = d.conn.SetReadDeadline(time.Now().Add(d.readTimeout))
 	tcpDataReceived := make([]byte, responseSize+8)
-	bytesReceived, err := d.conn.Read(tcpDataReceived)
-	if err != nil && err != io.EOF {
-		return nil, fmt.Errorf("socket read error on command %d: %w", command, err)
+	bytesReceived := 0
+	for bytesReceived < 16 {
+		n, err := d.conn.Read(tcpDataReceived[bytesReceived:])
+		bytesReceived += n
+		if err != nil {
+			if err == io.EOF && bytesReceived >= 16 {
+				break
+			}
+			return nil, fmt.Errorf("socket read error on command %d: %w", command, err)
+		}
+		if n == 0 {
+			break
+		}
 	}
 
-	tcpLength := testTCPTop(tcpDataReceived)
+	tcpLength := testTCPTop(tcpDataReceived[:bytesReceived])
 	if bytesReceived < 16 || tcpLength == 0 {
 		return nil, errors.New("TCP packet invalid or incomplete")
 	}

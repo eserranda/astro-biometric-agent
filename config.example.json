@@ -5,8 +5,11 @@
   "branch_uuid": "00000000-0000-0000-0000-000000000000",
   "branch_name": "Cabang 1",
   "timezone": "Asia/Makassar",
+  "lookback_days": 1,
   "schedules": [
     "0 9 * * *",
+    "0 14 * * *",
+    "0 18 * * *",
     "55 23 * * *"
   ],
   "devices": [

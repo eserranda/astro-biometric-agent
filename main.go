@@ -42,7 +42,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	puller := agent.NewPuller(cfg)
+	puller, err := agent.NewPuller(cfg)
+	if err != nil {
+		log.Fatalf("Failed to initialize puller & SQLite store: %v", err)
+	}
+	defer puller.Close()
 
 	// Mode 1: Uji diagnostik koneksi ke mesin saja (tanpa kirim ke API)
 	if *testConnection {

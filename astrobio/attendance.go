@@ -13,9 +13,10 @@ func (d *Device) GetAttendances() ([]*AttendanceLog, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
-	if err := d.getUsersBuffer(); err != nil {
-		return nil, err
-	}
+	_, _ = d.sendCommand(CMD_DISABLEDEVICE, nil, 8)
+	defer func() {
+		_, _ = d.sendCommand(CMD_ENABLEDEVICE, nil, 8)
+	}()
 
 	records, err := d.readSize()
 	if err != nil {
