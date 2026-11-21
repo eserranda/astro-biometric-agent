@@ -1,25 +1,12 @@
 {
   "astro_api_url": "https://api.domain-astro-anda.com",
   "internal_api_key": "isi-dengan-INTERNAL_API_KEY-server-utama",
-  "company_uuid": "00000000-0000-0000-0000-000000000000",
   "branch_uuid": "00000000-0000-0000-0000-000000000000",
-  "branch_name": "Cabang 1",
-  "timezone": "Asia/Makassar",
   "lookback_days": 1,
   "schedules": [
     "0 9 * * *",
     "0 14 * * *",
     "0 18 * * *",
     "55 23 * * *"
-  ],
-  "devices": [
-    {
-      "uuid": "00000000-0000-0000-0000-000000000000",
-      "name": "Mesin Biometric Lobby Cabang 1",
-      "ip_address": "192.168.1.201",
-      "port": 4370,
-      "pin": 0,
-      "active": true
-    }
   ]
 }

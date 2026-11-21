@@ -1,7 +1,9 @@
 package agent
 
 import (
+	"astro-biometric-agent/config"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"sort"
@@ -67,6 +69,17 @@ func NewStore(dbPath string) (*Store, error) {
 
 	CREATE INDEX IF NOT EXISTS idx_sync_logs_status_date
 		ON sync_logs(device_uuid, status, target_date);
+
+	-- Tabel cache konfigurasi branch & daftar mesin (dibatasi maksimal 1 baris dengan id = 1 agar selalu tertimpa dan tidak menumpuk)
+	CREATE TABLE IF NOT EXISTS branch_config_cache (
+		id INTEGER PRIMARY KEY CHECK (id = 1),
+		branch_uuid TEXT NOT NULL,
+		company_uuid TEXT NOT NULL,
+		branch_name TEXT NOT NULL DEFAULT '',
+		timezone TEXT NOT NULL DEFAULT '',
+		devices_json TEXT NOT NULL DEFAULT '[]',
+		updated_at TEXT NOT NULL
+	);
 	`
 
 	if _, err := db.Exec(schema); err != nil {
@@ -246,6 +259,56 @@ func (s *Store) PruneLogsBefore(beforeDate string) {
 		`DELETE FROM sync_logs WHERE status IN (?, ?) AND target_date < ?`,
 		SyncStatusSuccess, SyncStatusEmpty, beforeDate,
 	)
+}
+
+// SaveBranchConfigCache menyimpan (dan selalu menimpa baris tunggal id=1) cache konfigurasi branch & daftar mesin di SQLite
+// agar data cache tidak pernah menumpuk di database lokal.
+func (s *Store) SaveBranchConfigCache(info *BranchConfigResponse, now time.Time) error {
+	if s == nil || s.db == nil || info == nil {
+		return nil
+	}
+
+	devicesJSON, err := json.Marshal(info.Devices)
+	if err != nil {
+		return fmt.Errorf("gagal encode devices_json: %w", err)
+	}
+
+	_, err = s.db.Exec(`
+		INSERT OR REPLACE INTO branch_config_cache (
+			id, branch_uuid, company_uuid, branch_name, timezone, devices_json, updated_at
+		) VALUES (1, ?, ?, ?, ?, ?, ?)
+	`, info.BranchUUID, info.CompanyUUID, info.BranchName, info.TimeZone, string(devicesJSON), now.Format("2006-01-02 15:04:05"))
+	if err != nil {
+		return fmt.Errorf("gagal menyimpan cache konfigurasi branch di SQLite: %w", err)
+	}
+
+	return nil
+}
+
+// LoadBranchConfigCache membaca cache konfigurasi branch & daftar mesin terakhir yang tersimpan di SQLite (baris tunggal id=1).
+func (s *Store) LoadBranchConfigCache(branchUUID string) (*BranchConfigResponse, error) {
+	if s == nil || s.db == nil {
+		return nil, sql.ErrNoRows
+	}
+
+	var info BranchConfigResponse
+	var devicesJSON string
+	err := s.db.QueryRow(`
+		SELECT branch_uuid, company_uuid, branch_name, timezone, devices_json
+		FROM branch_config_cache
+		WHERE id = 1 AND branch_uuid = ?
+	`, branchUUID).Scan(&info.BranchUUID, &info.CompanyUUID, &info.BranchName, &info.TimeZone, &devicesJSON)
+	if err != nil {
+		return nil, err
+	}
+
+	var devices []config.DeviceConfig
+	if err := json.Unmarshal([]byte(devicesJSON), &devices); err != nil {
+		return nil, fmt.Errorf("gagal decode devices_json dari cache SQLite: %w", err)
+	}
+	info.Devices = devices
+
+	return &info, nil
 }
 
 func sortedDates(dateSet map[string]bool) []string {

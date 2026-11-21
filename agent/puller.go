@@ -37,10 +37,72 @@ func (p *Puller) Close() error {
 	return nil
 }
 
-// PullAttendancesFromDevices menghubungkan aplikasi ke setiap mesin biometrik yang aktif pada konfigurasi cabang,
+// SyncBranchConfig mengambil data branch (company_uuid, branch_name, timezone) dan daftar mesin biometrik terbaru
+// dari API pusat lalu menimpa cache tunggal (id=1) di SQLite.
+// Jika server utama sedang tidak bisa dijangkau, otomatis fallback ke cache terakhir di SQLite (atau config lokal jika ada).
+func (p *Puller) SyncBranchConfig(ctx context.Context) error {
+	remoteCfg, err := p.apiClient.FetchBranchDevices(ctx, p.cfg.BranchUUID)
+	if err == nil && remoteCfg != nil {
+		p.applyBranchConfig(remoteCfg)
+		if saveErr := p.store.SaveBranchConfigCache(remoteCfg, time.Now()); saveErr != nil {
+			log.Printf("[Sync] Warning: gagal menyimpan cache konfigurasi branch ke SQLite: %v", saveErr)
+		}
+		log.Printf("[Sync] Konfigurasi branch diperbarui dari API pusat | Branch=%s | TimeZone=%s | Devices=%d",
+			p.cfg.BranchName, p.cfg.TimeZone, len(p.cfg.Devices))
+		return nil
+	}
+
+	log.Printf("[Sync] Warning: gagal fetch konfigurasi branch dari API pusat (%v), mencoba fallback ke cache SQLite lokal...", err)
+	cachedCfg, cacheErr := p.store.LoadBranchConfigCache(p.cfg.BranchUUID)
+	if cacheErr == nil && cachedCfg != nil {
+		p.applyBranchConfig(cachedCfg)
+		log.Printf("[Sync] Berhasil memuat konfigurasi branch dari cache SQLite lokal | Branch=%s | TimeZone=%s | Devices=%d",
+			p.cfg.BranchName, p.cfg.TimeZone, len(p.cfg.Devices))
+		return nil
+	}
+
+	// Fallback terakhir: jika di config.json lokal sudah diisi manual company_uuid & devices
+	if p.cfg.CompanyUUID != "" && len(p.cfg.Devices) > 0 {
+		log.Printf("[Sync] Menggunakan konfigurasi manual dari config.json lokal (Devices=%d)", len(p.cfg.Devices))
+		return nil
+	}
+
+	return fmt.Errorf("gagal fetch konfigurasi branch dari API (%v) dan cache SQLite tidak tersedia (%v)", err, cacheErr)
+}
+
+func (p *Puller) applyBranchConfig(info *BranchConfigResponse) {
+	if info.CompanyUUID != "" {
+		p.cfg.CompanyUUID = info.CompanyUUID
+	}
+	if info.BranchName != "" {
+		p.cfg.BranchName = info.BranchName
+	}
+	if info.TimeZone != "" {
+		p.cfg.TimeZone = info.TimeZone
+	}
+
+	devices := make([]config.DeviceConfig, 0, len(info.Devices))
+	for _, dev := range info.Devices {
+		if dev.Port <= 0 {
+			dev.Port = 4370
+		}
+		if dev.TimeZone == "" {
+			dev.TimeZone = p.cfg.TimeZone
+		}
+		devices = append(devices, dev)
+	}
+	p.cfg.Devices = devices
+}
+
+// PullAttendancesFromDevices menyegarkan konfigurasi branch & daftar mesin dari API pusat (dengan fallback cache SQLite),
 // memeriksa log tanggal mana saja yang gagal/belum terkirim di SQLite, menarik datanya dari mesin,
 // lalu mengirimkannya ke API pusat.
 func (p *Puller) PullAttendancesFromDevices(ctx context.Context, targetDate string) error {
+	if err := p.SyncBranchConfig(ctx); err != nil {
+		log.Printf("[Puller] Error: tidak dapat melanjutkan penarikan karena konfigurasi branch tidak tersedia: %v", err)
+		return err
+	}
+
 	branchLoc := astrobio.LoadLocation(p.cfg.TimeZone)
 	pruneBeforeDate := time.Now().In(branchLoc).AddDate(0, 0, -90).Format("2006-01-02")
 	p.store.PruneLogsBefore(pruneBeforeDate)

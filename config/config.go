@@ -118,6 +118,7 @@ func Load(path string) (*Config, error) {
 }
 
 // Validate memeriksa apakah seluruh field wajib pada konfigurasi sudah terisi dengan benar.
+// Field company_uuid, timezone, dan devices bersifat opsional karena akan di-fetch otomatis dari API pusat.
 func (c *Config) Validate() error {
 	if c.AstroAPIURL == "" {
 		return errors.New("config validation error: 'astro_api_url' is required")
@@ -125,14 +126,8 @@ func (c *Config) Validate() error {
 	if c.InternalAPIKey == "" {
 		return errors.New("config validation error: 'internal_api_key' is required")
 	}
-	if c.CompanyUUID == "" {
-		return errors.New("config validation error: 'company_uuid' is required")
-	}
 	if c.BranchUUID == "" {
 		return errors.New("config validation error: 'branch_uuid' is required")
-	}
-	if len(c.Devices) == 0 {
-		return errors.New("config validation error: at least one biometric device must be configured in 'devices'")
 	}
 
 	for idx, dev := range c.Devices {

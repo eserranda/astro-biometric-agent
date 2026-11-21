@@ -35,10 +35,6 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	loc := astrobio.LoadLocation(cfg.TimeZone)
-	log.Printf("Starting Astro Biometric Agent | Branch=%s (%s) | TimeZone=%s | Devices=%d",
-		cfg.BranchName, cfg.BranchUUID, loc.String(), len(cfg.Devices))
-
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -47,6 +43,15 @@ func main() {
 		log.Fatalf("Failed to initialize puller & SQLite store: %v", err)
 	}
 	defer puller.Close()
+
+	// Sinkronisasi awal konfigurasi branch & daftar mesin dari API pusat (otomatis fallback ke cache SQLite jika offline)
+	if err := puller.SyncBranchConfig(ctx); err != nil {
+		log.Fatalf("Failed to sync initial branch config: %v", err)
+	}
+
+	loc := astrobio.LoadLocation(cfg.TimeZone)
+	log.Printf("Starting Astro Biometric Agent | Branch=%s (%s) | TimeZone=%s | Devices=%d",
+		cfg.BranchName, cfg.BranchUUID, loc.String(), len(cfg.Devices))
 
 	// Mode 1: Uji diagnostik koneksi ke mesin saja (tanpa kirim ke API)
 	if *testConnection {
