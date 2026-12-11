@@ -1,6 +1,6 @@
   # Astro Biometric Agent (`astro-biometric-agent`)
 
-Aplikasi agen mandiri (*standalone*) untuk menarik data presensi dari mesin biometrik (Fingerprint / Face / RFID) di jaringan lokal cabang (LAN) dan mengirimkannya ke endpoint server utama Astro (`POST /internal/process-attendance`).
+Aplikasi agen mandiri (*standalone*) untuk menarik data presensi dari mesin biometrik (Fingerprint / Face / RFID) di jaringan lokal cabang (LAN) dan mengirimkannya ke endpoint server utama Astro (`POST /agent/process-attendance`).
 
 ## Fitur Utama
 - **Pure Go & Tanpa CGO (`CGO_ENABLED=0`):** Menggunakan driver SQLite *pure Go* (`modernc.org/sqlite`), sehingga kode dapat langsung di-*clone* dan di-*build* di server Ubuntu cabang (maupun di Windows sebagai cadangan) tanpa memerlukan `gcc` atau paket C tambahan.
@@ -58,7 +58,7 @@ Salin [`config.example.json`](file:///d:/astro-biometric-agent/config.example.js
 
 1. Clone repositori dan build binary langsung di server Ubuntu cabang:
    ```bash
-   sudo git clone <url-repo-anda> /opt/astro-biometric-agent
+   sudo git clone https://github.com/eserranda/astro-biometric-agent.git /opt/astro-biometric-agent
    cd /opt/astro-biometric-agent
    sudo go build -ldflags="-s -w" -o astro-biometric-agent .
    sudo chmod +x /opt/astro-biometric-agent/astro-biometric-agent

@@ -17,7 +17,7 @@ const (
 	AttendanceSourceMachine = "MACHINE"
 )
 
-// BranchConfigResponse merepresentasikan data branch dan daftar mesin biometrik yang diambil dari GET /internal/branch-devices.
+// BranchConfigResponse merepresentasikan data branch dan daftar mesin biometrik yang diambil dari GET /agent/branch-devices.
 type BranchConfigResponse struct {
 	CompanyUUID string                `json:"company_uuid"`
 	BranchUUID  string                `json:"branch_uuid"`
@@ -33,7 +33,7 @@ type apiBranchConfigEnvelope struct {
 	Data    BranchConfigResponse `json:"data"`
 }
 
-// AttendanceRecord merepresentasikan struktur payload JSON yang dikirim ke endpoint POST /internal/process-attendance.
+// AttendanceRecord merepresentasikan struktur payload JSON yang dikirim ke endpoint POST /agent/process-attendance.
 type AttendanceRecord struct {
 	FingerID   string `json:"finger_id"`
 	Date       string `json:"date"`
@@ -64,7 +64,7 @@ func NewAPIClient(baseURL, apiKey string, timeout time.Duration) *APIClient {
 	}
 }
 
-// SendAttendances mengirimkan daftar data presensi ke endpoint /internal/process-attendance dengan mekanisme coba ulang (retry) otomatis jika terjadi gangguan jaringan sementara.
+// SendAttendances mengirimkan daftar data presensi ke endpoint /agent/process-attendance dengan mekanisme coba ulang (retry) otomatis jika terjadi gangguan jaringan sementara.
 func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID, deviceUUID string, records []AttendanceRecord) error {
 	body, err := json.Marshal(records)
 	if err != nil {
@@ -76,7 +76,7 @@ func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID
 	params.Set("branch_uuid", branchUUID)
 	params.Set("device_uuid", deviceUUID)
 
-	endpoint := fmt.Sprintf("%s/internal/process-attendance?%s", c.baseURL, params.Encode())
+	endpoint := fmt.Sprintf("%s/agent/process-attendance?%s", c.baseURL, params.Encode())
 
 	var lastErr error
 	maxAttempts := 3
@@ -134,12 +134,12 @@ func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID
 }
 
 // FetchBranchDevices mengambil informasi cabang (company_uuid, branch_name, timezone) beserta daftar mesin biometrik terbaru
-// dari endpoint GET /internal/branch-devices pada server utama Astro.
+// dari endpoint GET /agent/branch-devices pada server utama Astro.
 func (c *APIClient) FetchBranchDevices(ctx context.Context, branchUUID string) (*BranchConfigResponse, error) {
 	params := url.Values{}
 	params.Set("branch_uuid", branchUUID)
 
-	endpoint := fmt.Sprintf("%s/internal/branch-devices?%s", c.baseURL, params.Encode())
+	endpoint := fmt.Sprintf("%s/agent/branch-devices?%s", c.baseURL, params.Encode())
 
 	var lastErr error
 	maxAttempts := 3

@@ -3,3 +3,5 @@ config.json
 *.db-shm
 *.db-wal
 .env
+*.txt
+astro-biometric-agent
