@@ -115,7 +115,8 @@ func (c *APIClient) SendAttendances(ctx context.Context, companyUUID, branchUUID
 		lastErr = fmt.Errorf("api error: status %d - %s", resp.StatusCode, string(respBody))
 		log.Printf("[API] attempt %d/%d returned non-200 status: %v", attempt, maxAttempts, lastErr)
 
-		// Jangan lakukan retry jika error berasal dari sisi client (4xx), kecuali 408 Request Timeout atau 429 Too Many Requests
+		// Jangan lakukan retry jika error berasal dari sisi client (4xx),
+		// kecuali 408 Request Timeout atau 429 Too Many Requests
 		if resp.StatusCode >= 400 && resp.StatusCode < 500 && resp.StatusCode != http.StatusRequestTimeout && resp.StatusCode != http.StatusTooManyRequests {
 			return lastErr
 		}

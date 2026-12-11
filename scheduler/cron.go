@@ -121,7 +121,8 @@ type Scheduler struct {
 	task  func(ctx context.Context)
 }
 
-// NewScheduler membuat instance Scheduler baru untuk zona waktu dan daftar ekspresi cron yang diberikan.
+// NewScheduler membuat instance Scheduler baru
+// untuk zona waktu dan daftar ekspresi cron yang diberikan.
 func NewScheduler(loc *time.Location, expressions []string, task func(ctx context.Context)) (*Scheduler, error) {
 	if loc == nil {
 		loc = time.Local
@@ -143,7 +144,8 @@ func NewScheduler(loc *time.Location, expressions []string, task func(ctx contex
 	}, nil
 }
 
-// Run berjalan terus-menerus dan mengeksekusi task setiap kali jadwal cron terpenuhi hingga context dibatalkan.
+// Run berjalan terus-menerus dan mengeksekusi task setiap kali
+// jadwal cron terpenuhi hingga context dibatalkan.
 func (s *Scheduler) Run(ctx context.Context) {
 	for _, spec := range s.specs {
 		log.Printf("[Scheduler] Registered schedule: %q (Timezone: %s)", spec.Raw, s.loc.String())

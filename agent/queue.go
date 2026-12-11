@@ -122,7 +122,8 @@ func (s *Store) LogSuccess(deviceUUID, deviceName, targetDate string, recordsCou
 	}
 }
 
-// LogEmpty mencatat bahwa mesin berhasil diperiksa pada tanggal tersebut namun belum ada data tap presensi.
+// LogEmpty mencatat bahwa mesin berhasil diperiksa
+// pada tanggal tersebut namun belum ada data tap presensi.
 func (s *Store) LogEmpty(deviceUUID, deviceName, targetDate string, now time.Time) {
 	if s == nil || s.db == nil {
 		return

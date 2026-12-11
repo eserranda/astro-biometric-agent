@@ -9,7 +9,8 @@ import (
 	"time"
 )
 
-// Puller mengatur proses penarikan log presensi dari mesin biometrik lokal dan meneruskannya ke API pusat Astro.
+// Puller mengatur proses penarikan log presensi dari mesin biometrik lokal
+// dan meneruskannya ke API pusat Astro.
 type Puller struct {
 	cfg       *config.Config
 	apiClient *APIClient
